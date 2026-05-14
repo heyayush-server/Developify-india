@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developify — AI-Powered Digital Agency</title>
+<meta name="description" content="Developify builds AI-powered websites, automation systems, and premium digital experiences for modern businesses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --purple: #7c3aed;
+    --purple-light: #a78bfa;
+    --blue: #3b82f6;
+    --blue-light: #93c5fd;
+    --indigo: #6366f1;
+    --bg: #f8f7ff;
+    --white: #ffffff;
+    --text: #1a1a2e;
+    --muted: #64748b;
+    --glass: rgba(255,255,255,0.6);
+    --glass-border: rgba(255,255,255,0.8);
+    --glow-purple: rgba(124,58,237,0.3);
+    --glow-blue: rgba(59,130,246,0.3);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--purple);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease;
+  }
+  #cursor-glow {
+    width: 40px; height: 40px;
+    border: 1.5px solid rgba(124,58,237,0.4);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 99998;
+    transform: translate(-50%,-50%);
+    transition: all 0.15s ease;
+    backdrop-filter: blur(2px);
+  }
+
+  /* Mouse glow follow */
+  #mouse-glow {
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle, rgba(124,58,237,0.08) 0%, rgba(59,130,246,0.04) 50%, transparent 70%);
+    transform: translate(-50%,-50%);
+    transition: all 0.3s ease;
+  }
+
+  /* Gradient text */
+  .grad-text {
+    background: linear-gradient(135deg, #7c3aed 0%, #6366f1 40%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .grad-text-gold {
+    background: linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ef4444 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Glass morphism */
+  .glass {
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.8);
+    box-shadow: 0 8px 32px rgba(124,58,237,0.08), 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .glass-dark {
+    background: rgba(255,255,255,0.4);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.6);
+  }
+
+  /* Navbar */
+  #navbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    transition: all 0.4s ease;
+    padding: 20px 0;
+  }
+  #navbar.scrolled {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 4px 24px rgba(124,58,237,0.08);
+    padding: 12px 0;
+  }
+  .nav-link {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, var(--purple), var(--blue));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+  .nav-link:hover { color: var(--purple); }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple) 0%, var(--indigo) 50%, var(--blue) 100%);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 100px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(124,58,237,0.5);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(10px);
+    color: var(--purple);
+    padding: 14px 32px;
+    border-radius: 100px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 1.5px solid rgba(124,58,237,0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none;
+  }
+  .btn-secondary:hover {
+    border-color: var(--purple);
+    background: rgba(124,58,237,0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(124,58,237,0.15);
+  }
+
+  /* Blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    animation: blobFloat 8s ease-in-out infinite;
+  }
+  @keyframes blobFloat {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-20px) scale(1.05); }
+    66% { transform: translate(-20px,15px) scale(0.95); }
+  }
+
+  /* Hero section */
+  #hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding-top: 80px;
+  }
+
+  /* Typing animation */
+  .typing-cursor::after {
+    content: '|';
+    animation: blink 0.7s infinite;
+    color: var(--purple);
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* Marquee */
+  .marquee-track {
+    display: flex;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-track2 {
+    animation-direction: reverse;
+    animation-duration: 25s;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-item {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--muted);
+    padding: 0 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .marquee-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple); }
+
+  /* Stats */
+  .stat-card {
+    text-align: center;
+    padding: 32px 24px;
+    border-radius: 24px;
+    transition: all 0.4s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 48px rgba(124,58,237,0.15);
+  }
+
+  /* Service cards */
+  .service-card {
+    border-radius: 24px;
+    padding: 32px;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 4px 24px rgba(124,58,237,0.06);
+    transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(124,58,237,0.05), rgba(59,130,246,0.05));
+    opacity: 0;
+    transition: opacity 0.4s;
+    border-radius: 24px;
+  }
+  .service-card:hover { transform: translateY(-10px); box-shadow: 0 24px 60px rgba(124,58,237,0.18); }
+  .service-card:hover::before { opacity: 1; }
+  .service-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  /* Portfolio */
+  .portfolio-card {
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+    transition: all 0.4s ease;
+  }
+  .portfolio-card:hover { transform: scale(1.03); box-shadow: 0 20px 60px rgba(124,58,237,0.25); }
+  .portfolio-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(124,58,237,0.9) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    display: flex; align-items: flex-end; padding: 24px;
+  }
+  .portfolio-card:hover .portfolio-overlay { opacity: 1; }
+
+  /* Reviews */
+  .review-card {
+    border-radius: 24px;
+    padding: 32px;
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 4px 24px rgba(124,58,237,0.06);
+    transition: all 0.4s ease;
+  }
+  .review-card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(124,58,237,0.14); }
+
+  /* Form */
+  .form-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1.5px solid rgba(124,58,237,0.15);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(10px);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    transition: all 0.3s;
+    outline: none;
+  }
+  .form-input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 4px rgba(124,58,237,0.1);
+    background: white;
+  }
+  .form-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Glow effects */
+  .glow-purple { box-shadow: 0 0 40px rgba(124,58,237,0.3); }
+  .glow-blue { box-shadow: 0 0 40px rgba(59,130,246,0.3); }
+
+  /* Section reveal */
+  .reveal { opacity: 0; transform: translateY(40px); }
+
+  /* Floating badge */
+  .floating-badge {
+    animation: floatBadge 3s ease-in-out infinite;
+  }
+  @keyframes floatBadge {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+  }
+  .floating-badge2 { animation-delay: 1.5s; }
+  .floating-badge3 { animation-delay: 0.8s; }
+
+  /* Three.js canvas */
+  #three-canvas {
+    position: absolute;
+    right: 0; top: 0;
+    width: 50%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Particle bg */
+  #particle-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(var(--purple), var(--blue)); border-radius: 10px; }
+
+  /* Section spacing */
+  section { position: relative; z-index: 1; }
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,58,237,0.08);
+    border: 1px solid rgba(124,58,237,0.15);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--purple);
+    margin-bottom: 16px;
+  }
+
+  /* Mobile menu */
+  #mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(24px);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+  #mobile-menu.open { display: flex; }
+
+  /* Success animation */
+  @keyframes successPop {
+    0% { transform: scale(0.8); opacity: 0; }
+    80% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .success-pop { animation: successPop 0.5s ease forwards; }
+
+  /* Gradient line */
+  .grad-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), var(--blue), transparent);
+  }
+
+  /* Number counter */
+  .counter { font-variant-numeric: tabular-nums; }
+
+  /* Shimmer on cards */
+  .shimmer {
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+  }
+  .service-card:hover .shimmer { left: 150%; }
+
+  @media (max-width: 768px) {
+    #three-canvas { width: 100%; height: 300px; position: relative; }
+    body { cursor: auto; }
+    #cursor, #cursor-glow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-glow"></div>
+<div id="mouse-glow"></div>
+
+<!-- Particle Canvas -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-3 z-10">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,#7c3aed,#3b82f6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L20 7V17L12 22L4 17V7L12 2Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="3" fill="white"/>
+        </svg>
+      </div>
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.25rem;background:linear-gradient(135deg,#7c3aed,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Developify</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#hero" class="nav-link">Home</a>
+      <a href="#services" class="nav-link">Services</a>
+      <a href="#portfolio" class="nav-link">Portfolio</a>
+      <a href="#reviews" class="nav-link">Reviews</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </div>
+
+    <!-- CTA -->
+    <div class="hidden md:flex items-center gap-3">
+      <a href="#contact" class="btn-primary" style="padding:10px 24px;font-size:0.85rem;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.63 19.79 19.79 0 01.06 2.18 2 2 0 012.04 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.9v2.02z"/></svg>
+        Book Free Demo
+      </a>
+    </div>
+
+    <!-- Hamburger -->
+    <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-2 z-10" onclick="toggleMenu()">
+      <span style="width:22px;height:2px;background:#1a1a2e;border-radius:2px;display:block;transition:.3s"></span>
+      <span style="width:22px;height:2px;background:#1a1a2e;border-radius:2px;display:block;transition:.3s"></span>
+      <span style="width:16px;height:2px;background:#1a1a2e;border-radius:2px;display:block;transition:.3s"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu">
+  <button onclick="toggleMenu()" style="position:absolute;top:24px;right:24px;font-size:28px;color:#7c3aed;background:none;border:none;cursor:pointer;">✕</button>
+  <a href="#hero" class="nav-link" style="font-size:1.5rem;" onclick="toggleMenu()">Home</a>
+  <a href="#services" class="nav-link" style="font-size:1.5rem;" onclick="toggleMenu()">Services</a>
+  <a href="#portfolio" class="nav-link" style="font-size:1.5rem;" onclick="toggleMenu()">Portfolio</a>
+  <a href="#reviews" class="nav-link" style="font-size:1.5rem;" onclick="toggleMenu()">Reviews</a>
+  <a href="#about" class="nav-link" style="font-size:1.5rem;" onclick="toggleMenu()">About</a>
+  <a href="#contact" class="nav-link" style="font-size:1.5rem;" onclick="toggleMenu()">Contact</a>
+  <a href="#contact" class="btn-primary" onclick="toggleMenu()">Book Free Demo</a>
+</div>
+
+<!-- HERO SECTION -->
+<section id="hero">
+  <!-- Blobs -->
+  <div class="blob" style="width:600px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.15),rgba(99,102,241,0.1),transparent);top:-100px;left:-100px;animation-duration:10s;"></div>
+  <div class="blob" style="width:500px;height:500px;background:radial-gradient(circle,rgba(59,130,246,0.12),rgba(147,197,253,0.08),transparent);bottom:-50px;right:100px;animation-duration:12s;animation-delay:-4s;"></div>
+  <div class="blob" style="width:300px;height:300px;background:radial-gradient(circle,rgba(124,58,237,0.1),transparent);top:40%;right:30%;animation-duration:8s;animation-delay:-2s;"></div>
+
+  <!-- Three.js canvas -->
+  <canvas id="three-canvas"></canvas>
+
+  <div class="max-w-7xl mx-auto px-6 w-full" style="position:relative;z-index:2;">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <!-- Left content -->
+      <div>
+        <!-- Badge -->
+        <div class="section-tag reveal" style="margin-bottom:24px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#7c3aed"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2" stroke="white" stroke-width="2" fill="none"/></svg>
+          AI-First Digital Agency · Est. 2021
+        </div>
+
+        <!-- Headline -->
+        <h1 class="reveal" style="font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;line-height:1.1;margin-bottom:24px;">
+          Websites That Turn<br>
+          <span class="grad-text">Visitors Into</span><br>
+          <span id="typed-word" class="typing-cursor">Customers</span>
+        </h1>
+
+        <p class="reveal" style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;color:#64748b;line-height:1.7;margin-bottom:36px;max-width:480px;">
+          We build AI-powered websites, automation systems, and premium digital experiences for modern businesses that want to grow faster.
+        </p>
+
+        <!-- Buttons -->
+        <div class="reveal flex flex-wrap gap-4 mb-10">
+          <a href="#contact" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.63 19.79 19.79 0 01.06 2.18 2 2 0 012.04 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.9v2.02z"/></svg>
+            Book Free Demo
+          </a>
+          <a href="#portfolio" class="btn-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            See Our Work
+          </a>
+        </div>
+
+        <!-- Trust row -->
+        <div class="reveal flex flex-wrap items-center gap-6">
+          <!-- Avatars -->
+          <div style="display:flex;">
+            <div style="width:36px;height:36px;border-radius:50%;border:2px solid white;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;z-index:4;">R</div>
+            <div style="width:36px;height:36px;border-radius:50%;border:2px solid white;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;margin-left:-8px;z-index:3;">P</div>
+            <div style="width:36px;height:36px;border-radius:50%;border:2px solid white;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;margin-left:-8px;z-index:2;">A</div>
+            <div style="width:36px;height:36px;border-radius:50%;border:2px solid white;background:linear-gradient(135deg,#7c3aed,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;margin-left:-8px;z-index:1;">+</div>
+          </div>
+          <div>
+            <div style="display:flex;gap:2px;margin-bottom:2px;">
+              <span style="color:#f59e0b;font-size:14px;">★★★★★</span>
+            </div>
+            <p style="font-size:0.8rem;color:#64748b;font-family:'Space Grotesk',sans-serif;"><strong style="color:#1a1a2e;">1000+</strong> happy clients across India</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: floating cards -->
+      <div class="hidden md:block" style="position:relative;height:550px;">
+        <!-- Main mockup card -->
+        <div style="position:absolute;top:50px;left:50%;transform:translateX(-50%);width:340px;" class="glass floating-badge" style="border-radius:24px;padding:0;overflow:hidden;">
+          <div style="background:linear-gradient(135deg,#7c3aed,#3b82f6);height:12px;border-radius:12px 12px 0 0;"></div>
+          <div style="padding:20px;background:rgba(255,255,255,0.95);border-radius:0 0 24px 24px;border:1px solid rgba(255,255,255,0.8);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:#ef4444;"></div>
+              <div style="width:8px;height:8px;border-radius:50%;background:#f59e0b;"></div>
+              <div style="width:8px;height:8px;border-radius:50%;background:#10b981;"></div>
+              <div style="flex:1;background:#f1f5f9;border-radius:4px;height:20px;display:flex;align-items:center;padding:0 10px;">
+                <span style="font-size:10px;color:#94a3b8;font-family:'Space Grotesk',sans-serif;">developify.in</span>
+              </div>
+            </div>
+            <!-- Fake website preview -->
+            <div style="background:linear-gradient(135deg,#f8f7ff,#ede9fe);border-radius:12px;padding:20px;text-align:center;">
+              <div style="font-size:10px;font-weight:700;background:linear-gradient(135deg,#7c3aed,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;">🚀 AI-POWERED BUSINESS</div>
+              <div style="height:6px;background:linear-gradient(90deg,#7c3aed,#3b82f6);border-radius:3px;margin-bottom:6px;width:80%;margin-left:auto;margin-right:auto;"></div>
+              <div style="height:4px;background:#e2e8f0;border-radius:2px;margin-bottom:4px;width:60%;margin-left:auto;margin-right:auto;"></div>
+              <div style="height:4px;background:#e2e8f0;border-radius:2px;margin-bottom:12px;width:70%;margin-left:auto;margin-right:auto;"></div>
+              <div style="display:flex;gap:6px;justify-content:center;">
+                <div style="background:linear-gradient(135deg,#7c3aed,#3b82f6);color:white;padding:5px 12px;border-radius:20px;font-size:8px;font-weight:700;">Get Started</div>
+                <div style="border:1px solid #c4b5fd;color:#7c3aed;padding:5px 12px;border-radius:20px;font-size:8px;font-weight:600;">Learn More</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating stat cards -->
+        <div class="glass floating-badge2" style="position:absolute;top:40px;left:0;border-radius:18px;padding:16px 20px;box-shadow:0 8px 32px rgba(124,58,237,0.15);">
+          <p style="font-size:10px;color:#64748b;font-family:'Space Grotesk',sans-serif;margin-bottom:4px;">Leads Generated</p>
+          <p style="font-size:22px;font-weight:800;background:linear-gradient(135deg,#7c3aed,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">+2,847</p>
+          <p style="font-size:9px;color:#10b981;font-weight:600;">↑ 34% this month</p>
+        </div>
+
+        <div class="glass floating-badge3" style="position:absolute;bottom:120px;right:0;border-radius:18px;padding:16px 20px;box-shadow:0 8px 32px rgba(59,130,246,0.15);">
+          <p style="font-size:10px;color:#64748b;font-family:'Space Grotesk',sans-serif;margin-bottom:4px;">Avg. Delivery</p>
+          <p style="font-size:22px;font-weight:800;background:linear-gradient(135deg,#3b82f6,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">7 Days</p>
+          <p style="font-size:9px;color:#10b981;font-weight:600;">⚡ Lightning fast</p>
+        </div>
+
+        <div class="glass floating-badge" style="position:absolute;bottom:60px;left:20px;border-radius:18px;padding:14px 18px;animation-delay:2s;box-shadow:0 8px 32px rgba(124,58,237,0.12);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:16px;">⭐</div>
+            <div>
+              <p style="font-size:11px;font-weight:700;color:#1a1a2e;">4.9 / 5.0</p>
+              <p style="font-size:9px;color:#64748b;">1000+ Reviews</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div style="position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2;">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;color:#94a3b8;">Scroll to explore</p>
+    <div style="width:24px;height:36px;border:2px solid rgba(124,58,237,0.3);border-radius:12px;display:flex;align-items:flex-start;justify-content:center;padding:4px;">
+      <div style="width:4px;height:8px;background:var(--purple);border-radius:2px;animation:scrollDot 1.5s ease infinite;"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+@keyframes scrollDot {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+</style>
+
+<!-- MARQUEE SECTION -->
+<div style="padding:32px 0;background:rgba(255,255,255,0.5);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,0.8);border-bottom:1px solid rgba(255,255,255,0.8);overflow:hidden;position:relative;z-index:1;">
+  <div style="display:flex;overflow:hidden;">
+    <div class="marquee-track">
+      <!-- Repeat items twice for seamless loop -->
+      <span class="marquee-item">AI Websites <span class="marquee-dot"></span></span>
+      <span class="marquee-item">SEO Optimization <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Automation Systems <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Lead Generation <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Landing Pages <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Branding & UI <span class="marquee-dot"></span></span>
+      <span class="marquee-item">WhatsApp Automation <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Fast Delivery <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Premium Design <span class="marquee-dot"></span></span>
+      <span class="marquee-item">AI Chatbots <span class="marquee-dot"></span></span>
+      <span class="marquee-item">AI Websites <span class="marquee-dot"></span></span>
+      <span class="marquee-item">SEO Optimization <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Automation Systems <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Lead Generation <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Landing Pages <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Branding & UI <span class="marquee-dot"></span></span>
+      <span class="marquee-item">WhatsApp Automation <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Fast Delivery <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Premium Design <span class="marquee-dot"></span></span>
+      <span class="marquee-item">AI Chatbots <span class="marquee-dot"></span></span>
+    </div>
+  </div>
+</div>
+
+<!-- STATS SECTION -->
+<section id="stats" style="padding:80px 0;background:linear-gradient(135deg,rgba(124,58,237,0.04),rgba(59,130,246,0.04));">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="stat-card glass reveal">
+        <div style="font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,#7c3aed,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;" class="counter" data-target="1000">0</div>
+        <div style="font-size:0.7rem;font-weight:700;color:#7c3aed;letter-spacing:2px;margin:4px 0;">+</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;color:#1a1a2e;">Happy Clients</div>
+        <div style="font-size:0.8rem;color:#64748b;margin-top:4px;">Across India & beyond</div>
+      </div>
+      <div class="stat-card glass reveal">
+        <div style="font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;">4.9</div>
+        <div style="font-size:0.7rem;font-weight:700;color:#f59e0b;letter-spacing:2px;margin:4px 0;">★★★★★</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;color:#1a1a2e;">Avg. Rating</div>
+        <div style="font-size:0.8rem;color:#64748b;margin-top:4px;">Based on all reviews</div>
+      </div>
+      <div class="stat-card glass reveal">
+        <div style="font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,#10b981,#059669);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;" class="counter" data-target="120">0</div>
+        <div style="font-size:0.7rem;font-weight:700;color:#10b981;letter-spacing:2px;margin:4px 0;">+</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;color:#1a1a2e;">Projects Done</div>
+        <div style="font-size:0.8rem;color:#64748b;margin-top:4px;">Delivered on time</div>
+      </div>
+      <div class="stat-card glass reveal">
+        <div style="font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,#6366f1,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;">24/7</div>
+        <div style="font-size:0.7rem;font-weight:700;color:#6366f1;letter-spacing:2px;margin:4px 0;">ALWAYS ON</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;color:#1a1a2e;">Support</div>
+        <div style="font-size:0.8rem;color:#64748b;margin-top:4px;">We're always here</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES SECTION -->
+<section id="services" style="padding:100px 0;">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="section-tag reveal" style="justify-content:center;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#7c3aed"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        What We Offer
+      </div>
+      <h2 class="reveal" style="font-size:clamp(2rem,4vw,3rem);font-weight:900;margin-bottom:16px;">
+        Premium <span class="grad-text">Digital Services</span>
+      </h2>
+      <p class="reveal" style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:1.05rem;max-width:540px;margin:0 auto;line-height:1.7;">
+        Everything your business needs to dominate the digital space — built with AI, delivered at speed.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Service 1 -->
+      <div class="service-card reveal">
+        <div class="shimmer"></div>
+        <div class="service-icon" style="background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(99,102,241,0.08));">
+          <span>🌐</span>
+        </div>
+        <h3 style="font-weight:700;font-size:1.15rem;margin-bottom:10px;color:#1a1a2e;">Business Websites</h3>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:0.9rem;line-height:1.6;margin-bottom:16px;">Premium websites that convert visitors into paying customers. Fast, beautiful, and built to rank.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span style="background:rgba(124,58,237,0.08);color:#7c3aed;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">Fast</span>
+          <span style="background:rgba(59,130,246,0.08);color:#3b82f6;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">Mobile-first</span>
+          <span style="background:rgba(16,185,129,0.08);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">SEO-ready</span>
+        </div>
+      </div>
+
+      <!-- Service 2 -->
+      <div class="service-card reveal">
+        <div class="shimmer"></div>
+        <div class="service-icon" style="background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(124,58,237,0.08));">
+          <span>🤖</span>
+        </div>
+        <h3 style="font-weight:700;font-size:1.15rem;margin-bottom:10px;color:#1a1a2e;">AI Automation</h3>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:0.9rem;line-height:1.6;margin-bottom:16px;">Automate repetitive tasks, save time, and scale operations with custom AI workflows and integrations.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span style="background:rgba(124,58,237,0.08);color:#7c3aed;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">AI-powered</span>
+          <span style="background:rgba(245,158,11,0.08);color:#f59e0b;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">Time-saving</span>
+        </div>
+      </div>
+
+      <!-- Service 3 -->
+      <div class="service-card reveal">
+        <div class="shimmer"></div>
+        <div class="service-icon" style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(5,150,105,0.08));">
+          <span>📈</span>
+        </div>
+        <h3 style="font-weight:700;font-size:1.15rem;margin-bottom:10px;color:#1a1a2e;">Lead Generation Systems</h3>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:0.9rem;line-height:1.6;margin-bottom:16px;">End-to-end lead funnels that attract, capture, and nurture prospects automatically — 24/7.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span style="background:rgba(16,185,129,0.08);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">Automated</span>
+          <span style="background:rgba(59,130,246,0.08);color:#3b82f6;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">High ROI</span>
+        </div>
+      </div>
+
+      <!-- Service 4 -->
+      <div class="service-card reveal">
+        <div class="shimmer"></div>
+        <div class="service-icon" style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(52,211,153,0.08));">
+          <span>💬</span>
+        </div>
+        <h3 style="font-weight:700;font-size:1.15rem;margin-bottom:10px;color:#1a1a2e;">WhatsApp Automation</h3>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:0.9rem;line-height:1.6;margin-bottom:16px;">Auto-reply, lead capture, order management and customer support via WhatsApp Business API.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span style="background:rgba(16,185,129,0.08);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">WhatsApp API</span>
+          <span style="background:rgba(124,58,237,0.08);color:#7c3aed;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">24/7</span>
+        </div>
+      </div>
+
+      <!-- Service 5 -->
+      <div class="service-card reveal">
+        <div class="shimmer"></div>
+        <div class="service-icon" style="background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(249,115,22,0.08));">
+          <span>🔍</span>
+        </div>
+        <h3 style="font-weight:700;font-size:1.15rem;margin-bottom:10px;color:#1a1a2e;">SEO Optimization</h3>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:0.9rem;line-height:1.6;margin-bottom:16px;">Rank on Google Page 1. We handle technical SEO, content strategy, and link building for lasting results.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span style="background:rgba(245,158,11,0.08);color:#f59e0b;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">Page 1 Rankings</span>
+          <span style="background:rgba(239,68,68,0.08);color:#ef4444;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">Organic Traffic</span>
+        </div>
+      </div>
+
+      <!-- Service 6 -->
+      <div class="service-card reveal" style="background:linear-gradient(135deg,rgba(124,58,237,0.06),rgba(59,130,246,0.06));">
+        <div class="shimmer"></div>
+        <div class="service-icon" style="background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(59,130,246,0.1));">
+          <span>🚀</span>
+        </div>
+        <h3 style="font-weight:700;font-size:1.15rem;margin-bottom:10px;color:#1a1a2e;">High-Converting Landing Pages</h3>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:0.9rem;line-height:1.6;margin-bottom:16px;">CRO-optimized landing pages designed to maximize conversions for ads, products, and campaigns.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span style="background:rgba(124,58,237,0.08);color:#7c3aed;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">CRO-optimized</span>
+          <span style="background:rgba(59,130,246,0.08);color:#3b82f6;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">Fast delivery</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO SECTION -->
+<section id="portfolio" style="padding:100px 0;background:linear-gradient(135deg,rgba(124,58,237,0.03),rgba(59,130,246,0.03));">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="section-tag reveal" style="justify-content:center;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#7c3aed"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        Our Work
+      </div>
+      <h2 class="reveal" style="font-size:clamp(2rem,4vw,3rem);font-weight:900;margin-bottom:16px;">
+        Crafted With <span class="grad-text">Precision</span>
+      </h2>
+      <p class="reveal" style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:1.05rem;max-width:500px;margin:0 auto;">
+        A glimpse into our premium portfolio — brands we've transformed digitally.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Portfolio item 1 -->
+      <div class="portfolio-card reveal" style="height:260px;">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 40%,#0f3460 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#7c3aed,#3b82f6);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;">🏥</div>
+          <p style="color:rgba(255,255,255,0.9);font-weight:700;font-family:'Space Grotesk',sans-serif;">MedCare Clinic</p>
+          <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;font-family:'Space Grotesk',sans-serif;">Healthcare · Delhi</p>
+          <div style="display:flex;gap:6px;">
+            <span style="background:rgba(124,58,237,0.3);color:#a78bfa;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(124,58,237,0.4);">Website</span>
+            <span style="background:rgba(59,130,246,0.3);color:#93c5fd;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(59,130,246,0.4);">SEO</span>
+          </div>
+        </div>
+        <div class="portfolio-overlay">
+          <div>
+            <p style="color:white;font-weight:700;font-size:1.1rem;margin-bottom:4px;">MedCare Clinic</p>
+            <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;">Healthcare website with appointment booking & automation</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio item 2 -->
+      <div class="portfolio-card reveal" style="height:260px;">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#047857 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#10b981,#059669);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;">🛍️</div>
+          <p style="color:rgba(255,255,255,0.9);font-weight:700;font-family:'Space Grotesk',sans-serif;">FreshMart Store</p>
+          <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;font-family:'Space Grotesk',sans-serif;">E-commerce · Mumbai</p>
+          <div style="display:flex;gap:6px;">
+            <span style="background:rgba(16,185,129,0.3);color:#6ee7b7;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(16,185,129,0.4);">E-commerce</span>
+            <span style="background:rgba(52,211,153,0.3);color:#6ee7b7;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(52,211,153,0.4);">AI Bot</span>
+          </div>
+        </div>
+        <div class="portfolio-overlay">
+          <div>
+            <p style="color:white;font-weight:700;font-size:1.1rem;margin-bottom:4px;">FreshMart Store</p>
+            <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;">E-commerce with WhatsApp orders & lead automation</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio item 3 -->
+      <div class="portfolio-card reveal" style="height:260px;">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#3730a3 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#6366f1,#7c3aed);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;">🏫</div>
+          <p style="color:rgba(255,255,255,0.9);font-weight:700;font-family:'Space Grotesk',sans-serif;">EduSpark Academy</p>
+          <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;font-family:'Space Grotesk',sans-serif;">Education · Lucknow</p>
+          <div style="display:flex;gap:6px;">
+            <span style="background:rgba(99,102,241,0.3);color:#a5b4fc;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(99,102,241,0.4);">Lead Gen</span>
+            <span style="background:rgba(124,58,237,0.3);color:#c4b5fd;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(124,58,237,0.4);">Landing Page</span>
+          </div>
+        </div>
+        <div class="portfolio-overlay">
+          <div>
+            <p style="color:white;font-weight:700;font-size:1.1rem;margin-bottom:4px;">EduSpark Academy</p>
+            <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;">Student enrollment funnel with 3x lead conversion</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio item 4 -->
+      <div class="portfolio-card reveal" style="height:260px;">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#7c2d12 0%,#9a3412 50%,#c2410c 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#f97316,#ef4444);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;">🍕</div>
+          <p style="color:rgba(255,255,255,0.9);font-weight:700;font-family:'Space Grotesk',sans-serif;">Spice Route Restaurant</p>
+          <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;font-family:'Space Grotesk',sans-serif;">F&B · Bangalore</p>
+          <div style="display:flex;gap:6px;">
+            <span style="background:rgba(249,115,22,0.3);color:#fdba74;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(249,115,22,0.4);">Website</span>
+            <span style="background:rgba(239,68,68,0.3);color:#fca5a5;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(239,68,68,0.4);">WhatsApp</span>
+          </div>
+        </div>
+        <div class="portfolio-overlay">
+          <div>
+            <p style="color:white;font-weight:700;font-size:1.1rem;margin-bottom:4px;">Spice Route Restaurant</p>
+            <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;">Online ordering & table booking with automation</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio item 5 -->
+      <div class="portfolio-card reveal" style="height:260px;">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#0c4a6e 0%,#0369a1 50%,#0284c7 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#0ea5e9,#3b82f6);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;">⚖️</div>
+          <p style="color:rgba(255,255,255,0.9);font-weight:700;font-family:'Space Grotesk',sans-serif;">LexFirm Associates</p>
+          <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;font-family:'Space Grotesk',sans-serif;">Legal · Delhi</p>
+          <div style="display:flex;gap:6px;">
+            <span style="background:rgba(14,165,233,0.3);color:#7dd3fc;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(14,165,233,0.4);">Website</span>
+            <span style="background:rgba(59,130,246,0.3);color:#93c5fd;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(59,130,246,0.4);">SEO</span>
+          </div>
+        </div>
+        <div class="portfolio-overlay">
+          <div>
+            <p style="color:white;font-weight:700;font-size:1.1rem;margin-bottom:4px;">LexFirm Associates</p>
+            <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;">Legal firm website with client consultation booking</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio item 6 -->
+      <div class="portfolio-card reveal" style="height:260px;">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1a2e 0%,#2d1b69 50%,#5b21b6 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#7c3aed,#a78bfa);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;">💰</div>
+          <p style="color:rgba(255,255,255,0.9);font-weight:700;font-family:'Space Grotesk',sans-serif;">WealthPath Finance</p>
+          <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;font-family:'Space Grotesk',sans-serif;">Fintech · Hyderabad</p>
+          <div style="display:flex;gap:6px;">
+            <span style="background:rgba(124,58,237,0.3);color:#c4b5fd;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(124,58,237,0.4);">Web App</span>
+            <span style="background:rgba(99,102,241,0.3);color:#a5b4fc;padding:3px 10px;border-radius:20px;font-size:0.7rem;border:1px solid rgba(99,102,241,0.4);">Leads</span>
+          </div>
+        </div>
+        <div class="portfolio-overlay">
+          <div>
+            <p style="color:white;font-weight:700;font-size:1.1rem;margin-bottom:4px;">WealthPath Finance</p>
+            <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;">Financial advisory platform with AI-powered lead capture</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS SECTION -->
+<section id="reviews" style="padding:100px 0;">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="section-tag reveal" style="justify-content:center;">
+        <span>💬</span>
+        Client Reviews
+      </div>
+      <h2 class="reveal" style="font-size:clamp(2rem,4vw,3rem);font-weight:900;margin-bottom:16px;">
+        What Our <span class="grad-text">Clients Say</span>
+      </h2>
+      <p class="reveal" style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:1.05rem;max-width:500px;margin:0 auto;">
+        Real results, real businesses, real transformation.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="review-grid">
+      <!-- Review 1 -->
+      <div class="review-card reveal">
+        <div style="display:flex;gap:2px;margin-bottom:16px;">
+          <span style="color:#f59e0b;">★★★★★</span>
+        </div>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#374151;font-size:0.95rem;line-height:1.7;margin-bottom:20px;">"Developify completely transformed our business website. We started getting leads within days of launch. The quality is unmatched and the team delivered way ahead of schedule!"</p>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:16px;">R</div>
+          <div>
+            <p style="font-weight:700;font-size:0.95rem;color:#1a1a2e;">Rajesh Sharma</p>
+            <p style="font-family:'Space Grotesk',sans-serif;font-size:0.8rem;color:#64748b;">Business Owner · Delhi</p>
+          </div>
+          <div style="margin-left:auto;background:rgba(16,185,129,0.1);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;">Verified ✓</div>
+        </div>
+      </div>
+
+      <!-- Review 2 -->
+      <div class="review-card reveal">
+        <div style="display:flex;gap:2px;margin-bottom:16px;">
+          <span style="color:#f59e0b;">★★★★★</span>
+        </div>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#374151;font-size:0.95rem;line-height:1.7;margin-bottom:20px;">"I was skeptical at first, but Developify proved every doubt wrong. Our online store is absolutely stunning and the WhatsApp automation has saved us 4 hours daily. Best investment ever!"</p>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:16px;">P</div>
+          <div>
+            <p style="font-weight:700;font-size:0.95rem;color:#1a1a2e;">Priya Verma</p>
+            <p style="font-family:'Space Grotesk',sans-serif;font-size:0.8rem;color:#64748b;">Fashion Boutique Owner · Mumbai</p>
+          </div>
+          <div style="margin-left:auto;background:rgba(16,185,129,0.1);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;">Verified ✓</div>
+        </div>
+      </div>
+
+      <!-- Review 3 -->
+      <div class="review-card reveal">
+        <div style="display:flex;gap:2px;margin-bottom:16px;">
+          <span style="color:#f59e0b;">★★★★★</span>
+        </div>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#374151;font-size:0.95rem;line-height:1.7;margin-bottom:20px;">"Being from Lucknow, I was worried about finding quality digital work. Developify not only delivered a premium website but also set up our entire lead system. Revenue doubled in 2 months!"</p>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:16px;">A</div>
+          <div>
+            <p style="font-weight:700;font-size:0.95rem;color:#1a1a2e;">Aman Gupta</p>
+            <p style="font-family:'Space Grotesk',sans-serif;font-size:0.8rem;color:#64748b;">Coaching Institute · Lucknow</p>
+          </div>
+          <div style="margin-left:auto;background:rgba(16,185,129,0.1);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;">Verified ✓</div>
+        </div>
+      </div>
+
+      <!-- Review 4 -->
+      <div class="review-card reveal">
+        <div style="display:flex;gap:2px;margin-bottom:16px;">
+          <span style="color:#f59e0b;">★★★★★</span>
+        </div>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#374151;font-size:0.95rem;line-height:1.7;margin-bottom:20px;">"The team at Developify understood our tech startup's vision perfectly. The landing page they built converts at 18% — industry average is 4%. Mind-blowing results and exceptional support!"</p>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:16px;">R</div>
+          <div>
+            <p style="font-weight:700;font-size:0.95rem;color:#1a1a2e;">Rohit Mehta</p>
+            <p style="font-family:'Space Grotesk',sans-serif;font-size:0.8rem;color:#64748b;">Tech Startup Founder · Bangalore</p>
+          </div>
+          <div style="margin-left:auto;background:rgba(16,185,129,0.1);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;">Verified ✓</div>
+        </div>
+      </div>
+
+      <!-- Review 5 -->
+      <div class="review-card reveal">
+        <div style="display:flex;gap:2px;margin-bottom:16px;">
+          <span style="color:#f59e0b;">★★★★★</span>
+        </div>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#374151;font-size:0.95rem;line-height:1.7;margin-bottom:20px;">"Mere restaurant ki website aur WhatsApp automation ne hamari booking 3x kar di. Developify ka kaam dekh ke mujhe yakeen nahi hua ki itna kuch sirf ek hafte mein ho sakta hai!"</p>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f97316,#dc2626);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:16px;">S</div>
+          <div>
+            <p style="font-weight:700;font-size:0.95rem;color:#1a1a2e;">Sunita Agarwal</p>
+            <p style="font-family:'Space Grotesk',sans-serif;font-size:0.8rem;color:#64748b;">Restaurant Owner · Jaipur</p>
+          </div>
+          <div style="margin-left:auto;background:rgba(16,185,129,0.1);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;">Verified ✓</div>
+        </div>
+      </div>
+
+      <!-- Review 6 -->
+      <div class="review-card reveal">
+        <div style="display:flex;gap:2px;margin-bottom:16px;">
+          <span style="color:#f59e0b;">★★★★★</span>
+        </div>
+        <p style="font-family:'Space Grotesk',sans-serif;color:#374151;font-size:0.95rem;line-height:1.7;margin-bottom:20px;">"The AI automation Developify built for our clinic has saved us 6 hours every day. Appointment booking, reminders, follow-ups — all automated. Our patients love it and so do we!"</p>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#10b981,#0891b2);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:16px;">D</div>
+          <div>
+            <p style="font-weight:700;font-size:0.95rem;color:#1a1a2e;">Dr. Deepak Nair</p>
+            <p style="font-family:'Space Grotesk',sans-serif;font-size:0.8rem;color:#64748b;">Clinic Director · Pune</p>
+          </div>
+          <div style="margin-left:auto;background:rgba(16,185,129,0.1);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;">Verified ✓</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section id="about" style="padding:100px 0;background:linear-gradient(135deg,rgba(124,58,237,0.04),rgba(59,130,246,0.04));">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid md:grid-cols-2 gap-16 items-center">
+      <!-- Left: visual -->
+      <div class="reveal" style="position:relative;">
+        <div style="border-radius:32px;overflow:hidden;background:linear-gradient(135deg,#1a1a2e,#16213e);padding:40px;box-shadow:0 40px 80px rgba(124,58,237,0.2);">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+            <div style="background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.2);border-radius:16px;padding:20px;">
+              <div style="font-size:24px;margin-bottom:8px;">🤖</div>
+              <p style="color:rgba(255,255,255,0.9);font-weight:700;font-size:0.9rem;">AI-First</p>
+              <p style="color:rgba(255,255,255,0.4);font-size:0.75rem;margin-top:4px;">Built for the future</p>
+            </div>
+            <div style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.2);border-radius:16px;padding:20px;">
+              <div style="font-size:24px;margin-bottom:8px;">⚡</div>
+              <p style="color:rgba(255,255,255,0.9);font-weight:700;font-size:0.9rem;">Fast Delivery</p>
+              <p style="color:rgba(255,255,255,0.4);font-size:0.75rem;margin-top:4px;">7-day turnaround</p>
+            </div>
+            <div style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.2);border-radius:16px;padding:20px;">
+              <div style="font-size:24px;margin-bottom:8px;">🚀</div>
+              <p style="color:rgba(255,255,255,0.9);font-weight:700;font-size:0.9rem;">Startup Mindset</p>
+              <p style="color:rgba(255,255,255,0.4);font-size:0.75rem;margin-top:4px;">Move fast & build</p>
+            </div>
+            <div style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:20px;">
+              <div style="font-size:24px;margin-bottom:8px;">💎</div>
+              <p style="color:rgba(255,255,255,0.9);font-weight:700;font-size:0.9rem;">Premium Quality</p>
+              <p style="color:rgba(255,255,255,0.4);font-size:0.75rem;margin-top:4px;">Zero compromise</p>
+            </div>
+          </div>
+          <div style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.15);border-radius:16px;padding:20px;display:flex;align-items:center;gap:16px;">
+            <div style="width:48px;height:48px;background:linear-gradient(135deg,#7c3aed,#3b82f6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🌟</div>
+            <div>
+              <p style="color:rgba(255,255,255,0.9);font-weight:700;font-size:0.9rem;">₹5 Lakh+ Quality Work</p>
+              <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;margin-top:2px;">At a price that makes sense for your business</p>
+            </div>
+          </div>
+        </div>
+        <!-- Decorative glow -->
+        <div style="position:absolute;top:-20px;left:-20px;width:100px;height:100px;background:radial-gradient(circle,rgba(124,58,237,0.4),transparent);border-radius:50%;filter:blur(30px);"></div>
+        <div style="position:absolute;bottom:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(59,130,246,0.4),transparent);border-radius:50%;filter:blur(24px);"></div>
+      </div>
+
+      <!-- Right: text -->
+      <div>
+        <div class="section-tag reveal">
+          <span>🏢</span>
+          About Developify
+        </div>
+        <h2 class="reveal" style="font-size:clamp(2rem,4vw,3rem);font-weight:900;margin-bottom:20px;line-height:1.2;">
+          We're Not Just An Agency.<br>
+          <span class="grad-text">We're Your Growth Partner.</span>
+        </h2>
+        <p class="reveal" style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:1rem;line-height:1.8;margin-bottom:20px;">
+          Developify is a modern AI-first digital agency founded on one belief: <strong style="color:#1a1a2e;">every business deserves a premium digital presence</strong>, regardless of size. We combine cutting-edge AI technology with world-class design to build digital experiences that genuinely grow businesses.
+        </p>
+        <p class="reveal" style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:1rem;line-height:1.8;margin-bottom:32px;">
+          From solopreneurs in Lucknow to corporates in Bangalore — we've helped 1000+ businesses across India launch, grow, and automate. We move with a startup's speed but deliver with an enterprise's precision.
+        </p>
+        <div class="reveal" style="display:flex;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.12);padding:8px 16px;border-radius:24px;">
+            <span style="color:#10b981;font-size:14px;">✓</span>
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;color:#1a1a2e;">AI-Powered Solutions</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.12);padding:8px 16px;border-radius:24px;">
+            <span style="color:#10b981;font-size:14px;">✓</span>
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;color:#1a1a2e;">7-Day Delivery</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.12);padding:8px 16px;border-radius:24px;">
+            <span style="color:#10b981;font-size:14px;">✓</span>
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;color:#1a1a2e;">24/7 WhatsApp Support</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.12);padding:8px 16px;border-radius:24px;">
+            <span style="color:#10b981;font-size:14px;">✓</span>
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;color:#1a1a2e;">Results Guaranteed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section style="padding:80px 0;background:linear-gradient(135deg,#7c3aed 0%,#6366f1 40%,#3b82f6 100%);position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;opacity:0.1;">
+    <div style="position:absolute;width:400px;height:400px;background:white;border-radius:50%;top:-100px;right:-100px;filter:blur(80px);"></div>
+    <div style="position:absolute;width:300px;height:300px;background:white;border-radius:50%;bottom:-100px;left:-50px;filter:blur(60px);"></div>
+  </div>
+  <div class="max-w-4xl mx-auto px-6 text-center" style="position:relative;z-index:1;">
+    <p style="font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;color:rgba(255,255,255,0.7);letter-spacing:3px;margin-bottom:16px;">LIMITED SLOTS AVAILABLE</p>
+    <h2 class="reveal" style="font-size:clamp(2rem,5vw,3.5rem);font-weight:900;color:white;margin-bottom:20px;line-height:1.1;">
+      Ready to 10x Your<br>Digital Presence?
+    </h2>
+    <p class="reveal" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.75);font-size:1.05rem;margin-bottom:36px;max-width:500px;margin-left:auto;margin-right:auto;">
+      Book a free demo call today and get a custom strategy for your business — completely free, no strings attached.
+    </p>
+    <div class="reveal" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;">
+      <a href="#contact" style="background:white;color:#7c3aed;padding:16px 36px;border-radius:100px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all 0.3s;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+        🚀 Book Free Demo Call
+      </a>
+      <a href="https://wa.me/919999999999" style="background:rgba(255,255,255,0.15);backdrop-filter:blur(10px);color:white;padding:16px 36px;border-radius:100px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,0.3);transition:all 0.3s;">
+        💬 WhatsApp Us Now
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section id="contact" style="padding:100px 0;">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <div class="section-tag reveal" style="justify-content:center;">
+        <span>📬</span>
+        Get In Touch
+      </div>
+      <h2 class="reveal" style="font-size:clamp(2rem,4vw,3rem);font-weight:900;margin-bottom:16px;">
+        Let's Build Something <span class="grad-text">Amazing</span>
+      </h2>
+      <p class="reveal" style="font-family:'Space Grotesk',sans-serif;color:#64748b;font-size:1.05rem;max-width:500px;margin:0 auto;">
+        Fill in your details and we'll get back to you within 24 hours with a custom plan.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12 items-start">
+      <!-- Contact info -->
+      <div class="reveal">
+        <div style="border-radius:28px;padding:40px;background:linear-gradient(135deg,#1a1a2e,#16213e);box-shadow:0 40px 80px rgba(124,58,237,0.2);">
+          <h3 style="color:white;font-size:1.5rem;font-weight:800;margin-bottom:8px;">Start Your Journey</h3>
+          <p style="color:rgba(255,255,255,0.5);font-family:'Space Grotesk',sans-serif;font-size:0.9rem;margin-bottom:32px;">We're excited to hear about your project.</p>
+
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div style="display:flex;align-items:center;gap:16px;">
+              <div style="width:44px;height:44px;background:rgba(124,58,237,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📞</div>
+              <div>
+                <p style="color:rgba(255,255,255,0.5);font-size:0.75rem;font-family:'Space Grotesk',sans-serif;">Call / WhatsApp</p>
+                <p style="color:white;font-weight:600;font-size:0.95rem;">+91 99999 99999</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <div style="width:44px;height:44px;background:rgba(59,130,246,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">✉️</div>
+              <div>
+                <p style="color:rgba(255,255,255,0.5);font-size:0.75rem;font-family:'Space Grotesk',sans-serif;">Email Us</p>
+                <p style="color:white;font-weight:600;font-size:0.95rem;">hello@developify.in</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <div style="width:44px;height:44px;background:rgba(16,185,129,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📍</div>
+              <div>
+                <p style="color:rgba(255,255,255,0.5);font-size:0.75rem;font-family:'Space Grotesk',sans-serif;">Our Location</p>
+                <p style="color:white;font-weight:600;font-size:0.95rem;">Lucknow, Uttar Pradesh</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:32px;padding-top:32px;border-top:1px solid rgba(255,255,255,0.08);">
+            <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;font-family:'Space Grotesk',sans-serif;margin-bottom:16px;">RESPONSE TIME</p>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:10px;height:10px;background:#10b981;border-radius:50%;animation:pulse 1.5s infinite;"></div>
+              <p style="color:white;font-weight:600;font-size:0.9rem;">We respond within <span style="color:#a78bfa;">2-4 hours</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="reveal">
+        <form id="contact-form" action="https://formsubmit.co/hello@developify.in" method="POST" style="display:flex;flex-direction:column;gap:18px;">
+          <input type="hidden" name="_subject" value="New Lead from Developify Website">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_template" value="table">
+
+          <div>
+            <label class="form-label">Your Full Name *</label>
+            <input type="text" name="name" required placeholder="e.g. Rahul Kumar" class="form-input">
+          </div>
+          <div>
+            <label class="form-label">Business Name *</label>
+            <input type="text" name="business" required placeholder="e.g. Sharma Enterprises" class="form-input">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Email Address *</label>
+              <input type="email" name="email" required placeholder="you@company.com" class="form-input">
+            </div>
+            <div>
+              <label class="form-label">WhatsApp Number *</label>
+              <input type="tel" name="whatsapp" required placeholder="+91 98765 43210" class="form-input">
+            </div>
+          </div>
+          <div>
+            <label class="form-label">What do you need? *</label>
+            <textarea name="requirement" required placeholder="Tell us about your project, goals, and timeline..." class="form-input" style="min-height:120px;resize:vertical;"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;justify-content:center;padding:16px;font-size:1rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Send Message — It's Free!
+          </button>
+          <p style="font-family:'Space Grotesk',sans-serif;font-size:0.8rem;color:#94a3b8;text-align:center;">🔒 Your data is safe & we never spam</p>
+        </form>
+
+        <!-- Success message (hidden) -->
+        <div id="success-msg" style="display:none;text-align:center;padding:40px;" class="success-pop">
+          <div style="width:80px;height:80px;background:linear-gradient(135deg,#10b981,#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:36px;">✓</div>
+          <h3 style="font-size:1.5rem;font-weight:800;color:#1a1a2e;margin-bottom:8px;">Message Sent!</h3>
+          <p style="font-family:'Space Grotesk',sans-serif;color:#64748b;">We'll get back to you within 2-4 hours. Check your WhatsApp!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background:#0f0f1a;padding:60px 0 32px;position:relative;overflow:hidden;">
+  <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,0.5),rgba(59,130,246,0.5),transparent);"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at top center,rgba(124,58,237,0.08),transparent 60%);"></div>
+
+  <div class="max-w-7xl mx-auto px-6" style="position:relative;z-index:1;">
+    <div class="grid md:grid-cols-4 gap-12 mb-12">
+      <!-- Brand -->
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,#7c3aed,#3b82f6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 7V17L12 22L4 17V7L12 2Z" stroke="white" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="white"/></svg>
+          </div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem;background:linear-gradient(135deg,#a78bfa,#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Developify</span>
+        </div>
+        <p style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);font-size:0.85rem;line-height:1.7;margin-bottom:20px;">AI-powered digital agency building premium websites, automation, and growth systems for modern businesses.</p>
+        <!-- Social icons -->
+        <div style="display:flex;gap:12px;">
+          <a href="#" style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.5);text-decoration:none;font-size:14px;transition:all 0.3s;" onmouseover="this.style.background='rgba(124,58,237,0.2)';this.style.color='#a78bfa'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='rgba(255,255,255,0.5)'">𝕏</a>
+          <a href="#" style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.5);text-decoration:none;font-size:14px;transition:all 0.3s;" onmouseover="this.style.background='rgba(59,130,246,0.2)';this.style.color='#93c5fd'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='rgba(255,255,255,0.5)'">in</a>
+          <a href="#" style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.5);text-decoration:none;font-size:14px;transition:all 0.3s;" onmouseover="this.style.background='rgba(245,158,11,0.2)';this.style.color='#fbbf24'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='rgba(255,255,255,0.5)'">ig</a>
+          <a href="https://wa.me/919999999999" style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.5);text-decoration:none;font-size:14px;transition:all 0.3s;" onmouseover="this.style.background='rgba(16,185,129,0.2)';this.style.color='#6ee7b7'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='rgba(255,255,255,0.5)'">wa</a>
+        </div>
+      </div>
+
+      <!-- Quick links -->
+      <div>
+        <p style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:white;margin-bottom:16px;font-size:0.9rem;">Quick Links</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a href="#hero" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Home</a>
+          <a href="#services" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Services</a>
+          <a href="#portfolio" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Portfolio</a>
+          <a href="#reviews" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Reviews</a>
+          <a href="#about" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">About Us</a>
+          <a href="#contact" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Contact</a>
+        </div>
+      </div>
+
+      <!-- Services -->
+      <div>
+        <p style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:white;margin-bottom:16px;font-size:0.9rem;">Services</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a href="#services" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Business Websites</a>
+          <a href="#services" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">AI Automation</a>
+          <a href="#services" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Lead Generation</a>
+          <a href="#services" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">WhatsApp Automation</a>
+          <a href="#services" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">SEO Optimization</a>
+          <a href="#services" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.85rem;transition:color 0.3s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Landing Pages</a>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <p style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:white;margin-bottom:16px;font-size:0.9rem;">Contact Us</p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <p style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);font-size:0.85rem;">📍 Lucknow, Uttar Pradesh, India</p>
+          <p style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);font-size:0.85rem;">📞 +91 99999 99999</p>
+          <p style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);font-size:0.85rem;">✉️ hello@developify.in</p>
+          <p style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.4);font-size:0.85rem;">🕒 Mon–Sat, 9am–8pm</p>
+        </div>
+        <a href="https://wa.me/919999999999" style="display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:linear-gradient(135deg,#25d366,#128c7e);color:white;padding:10px 20px;border-radius:24px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.85rem;text-decoration:none;transition:all 0.3s;">
+          💬 Chat on WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+      <p style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.25);font-size:0.8rem;">© 2025 Developify. All rights reserved. Crafted with ❤️ in India.</p>
+      <div style="display:flex;gap:20px;">
+        <a href="#" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.25);font-size:0.8rem;text-decoration:none;">Privacy Policy</a>
+        <a href="#" style="font-family:'Space Grotesk',sans-serif;color:rgba(255,255,255,0.25);font-size:0.8rem;text-decoration:none;">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+</style>
+
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const cursorGlow = document.getElementById('cursor-glow');
+const mouseGlow = document.getElementById('mouse-glow');
+let cx = 0, cy = 0, gx = 0, gy = 0;
+
+document.addEventListener('mousemove', e => {
+  cx = e.clientX; cy = e.clientY;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+  mouseGlow.style.left = cx + 'px';
+  mouseGlow.style.top = cy + 'px';
+});
+
+function animateGlow() {
+  gx += (cx - gx) * 0.12;
+  gy += (cy - gy) * 0.12;
+  cursorGlow.style.left = gx + 'px';
+  cursorGlow.style.top = gy + 'px';
+  requestAnimationFrame(animateGlow);
+}
+animateGlow();
+
+// ===== PARTICLE CANVAS =====
+const pCanvas = document.getElementById('particle-canvas');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+let W, H;
+
+function resizeCanvas() {
+  W = pCanvas.width = window.innerWidth;
+  H = pCanvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.size = Math.random() * 2.5 + 0.5;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.alpha = Math.random() * 0.4 + 0.1;
+    this.color = Math.random() > 0.5 ? '124,58,237' : '59,130,246';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    pCtx.beginPath();
+    pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    pCtx.fillStyle = `rgba(${this.color},${this.alpha})`;
+    pCtx.fill();
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function animateParticles() {
+  pCtx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  // Draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        pCtx.beginPath();
+        pCtx.strokeStyle = `rgba(124,58,237,${0.06 * (1 - dist/120)})`;
+        pCtx.lineWidth = 0.5;
+        pCtx.moveTo(particles[i].x, particles[i].y);
+        pCtx.lineTo(particles[j].x, particles[j].y);
+        pCtx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ===== THREE.JS =====
+const threeCanvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(threeCanvas.clientWidth, threeCanvas.clientHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, threeCanvas.clientWidth / threeCanvas.clientHeight, 0.1, 100);
+camera.position.set(0, 0, 5);
+
+// Lights
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(ambientLight);
+const dirLight = new THREE.DirectionalLight(0x7c3aed, 2);
+dirLight.position.set(2, 3, 4);
+scene.add(dirLight);
+const pointLight1 = new THREE.PointLight(0x3b82f6, 3, 10);
+pointLight1.position.set(-3, 2, 2);
+scene.add(pointLight1);
+const pointLight2 = new THREE.PointLight(0x7c3aed, 2, 8);
+pointLight2.position.set(3, -2, 1);
+scene.add(pointLight2);
+
+// Create a group of floating objects
+const group = new THREE.Group();
+scene.add(group);
+
+// Main icosahedron
+const geo1 = new THREE.IcosahedronGeometry(1.2, 0);
+const mat1 = new THREE.MeshPhongMaterial({
+  color: 0x7c3aed,
+  emissive: 0x3b0764,
+  shininess: 100,
+  wireframe: false,
+  transparent: true,
+  opacity: 0.85
+});
+const mesh1 = new THREE.Mesh(geo1, mat1);
+mesh1.position.set(0, 0, 0);
+group.add(mesh1);
+
+// Wireframe overlay
+const wireGeo = new THREE.IcosahedronGeometry(1.22, 0);
+const wireMat = new THREE.MeshBasicMaterial({ color: 0x9333ea, wireframe: true, transparent: true, opacity: 0.3 });
+const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+group.add(wireMesh);
+
+// Orbiting small spheres
+function createOrbitSphere(radius, color, orbitRadius, orbitSpeed, startAngle) {
+  const geo = new THREE.SphereGeometry(radius, 16, 16);
+  const mat = new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.3 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData = { orbitRadius, orbitSpeed, angle: startAngle };
+  return mesh;
+}
+
+const orbitSpheres = [
+  createOrbitSphere(0.15, 0x3b82f6, 2.0, 0.8, 0),
+  createOrbitSphere(0.12, 0xa78bfa, 2.4, -0.5, 1.5),
+  createOrbitSphere(0.1, 0x06b6d4, 1.7, 1.2, 3),
+];
+orbitSpheres.forEach(s => scene.add(s));
+
+// Torus ring
+const torusGeo = new THREE.TorusGeometry(1.8, 0.03, 8, 60);
+const torusMat = new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.3 });
+const torus = new THREE.Mesh(torusGeo, torusMat);
+torus.rotation.x = Math.PI / 3;
+group.add(torus);
+
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+let time = 0;
+function animateThree() {
+  requestAnimationFrame(animateThree);
+  time += 0.01;
+
+  group.rotation.y += (mouseX * 0.5 - group.rotation.y) * 0.05;
+  group.rotation.x += (-mouseY * 0.3 - group.rotation.x) * 0.05;
+  group.position.y = Math.sin(time * 0.7) * 0.2;
+
+  mesh1.rotation.y += 0.008;
+  mesh1.rotation.z += 0.005;
+  wireMesh.rotation.y -= 0.006;
+  torus.rotation.z += 0.005;
+
+  orbitSpheres.forEach(s => {
+    s.userData.angle += s.userData.orbitSpeed * 0.012;
+    s.position.x = Math.cos(s.userData.angle) * s.userData.orbitRadius;
+    s.position.y = Math.sin(s.userData.angle * 0.7) * 0.6;
+    s.position.z = Math.sin(s.userData.angle) * s.userData.orbitRadius * 0.4;
+  });
+
+  pointLight1.position.x = Math.sin(time * 0.5) * 3;
+  pointLight1.position.y = Math.cos(time * 0.3) * 2;
+  pointLight2.position.x = Math.cos(time * 0.4) * 3;
+
+  renderer.render(scene, camera);
+}
+animateThree();
+
+// Resize Three.js
+window.addEventListener('resize', () => {
+  const w = threeCanvas.clientWidth;
+  const h = threeCanvas.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+// ===== NAVBAR SCROLL =====
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 50) navbar.classList.add('scrolled');
+  else navbar.classList.remove('scrolled');
+});
+
+// ===== GSAP SCROLL ANIMATIONS =====
+gsap.registerPlugin(ScrollTrigger);
+
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 40 },
+    {
+      opacity: 1, y: 0,
+      duration: 0.8,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      },
+      delay: (i % 3) * 0.1
+    }
+  );
+});
+
+// ===== COUNTER ANIMATION =====
+document.querySelectorAll('.counter').forEach(el => {
+  const target = parseInt(el.dataset.target);
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 80%',
+    onEnter: () => {
+      gsap.fromTo(el, { textContent: 0 }, {
+        textContent: target,
+        duration: 2,
+        ease: 'power2.out',
+        snap: { textContent: 1 },
+        onUpdate: function() { el.textContent = Math.ceil(this.targets()[0].textContent); }
+      });
+    },
+    once: true
+  });
+});
+
+// ===== TYPING ANIMATION =====
+const words = ['Customers', 'Revenue', 'Growth', 'Success', 'Results'];
+let wordIdx = 0, charIdx = 0, deleting = false;
+const typedEl = document.getElementById('typed-word');
+
+function typeWord() {
+  const word = words[wordIdx];
+  if (!deleting) {
+    typedEl.textContent = word.substring(0, charIdx + 1);
+    charIdx++;
+    if (charIdx === word.length) { deleting = true; setTimeout(typeWord, 1800); return; }
+  } else {
+    typedEl.textContent = word.substring(0, charIdx - 1);
+    charIdx--;
+    if (charIdx === 0) { deleting = false; wordIdx = (wordIdx + 1) % words.length; }
+  }
+  setTimeout(typeWord, deleting ? 60 : 110);
+}
+setTimeout(typeWord, 1000);
+
+// ===== MOBILE MENU =====
+function toggleMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+// ===== FORM SUBMIT =====
+const form = document.getElementById('contact-form');
+if (form) {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    btn.textContent = '⏳ Sending...';
+    btn.disabled = true;
+    try {
+      const data = new FormData(form);
+      await fetch(form.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } });
+    } catch(err) {}
+    form.style.display = 'none';
+    const success = document.getElementById('success-msg');
+    success.style.display = 'block';
+    success.classList.add('success-pop');
+  });
+}
+
+// ===== HERO ENTRANCE ANIMATION =====
+gsap.fromTo('#hero .reveal', 
+  { opacity: 0, y: 50 },
+  { opacity: 1, y: 0, stagger: 0.15, duration: 1, ease: 'power3.out', delay: 0.3 }
+);
+</script>
+</body>
+</html>
